@@ -1,17 +1,27 @@
-from datetime import date
+from datetime import date, timedelta
 
 from tramia.database.criar_banco import criar_banco
-from tramia.database.conexao import conectar
 from tramia.dao.demandaDAO import DemandaDAO
+from tramia.dao.responsavelDAO import ResponsavelDAO
 from tramia.models.demanda import Demanda
+from tramia.models.responsavel import Responsavel
 
 criar_banco()
 dao = DemandaDAO()
 
-d = Demanda("Teste inserir", date(2026, 11, 20))
-dao.inserir(d)
+r = Responsavel("Teste", "teste@tramia.com")
+ResponsavelDAO().inserir(r)
 
-print("id do objeto:", d.id)
-c = conectar()
-print("linha no banco:", dict(c.execute("SELECT * FROM demanda WHERE id = ?", (d.id,)).fetchone()))
-c.close()
+a = Demanda("Vencida", date.today() - timedelta(days=1), r.id)
+b = Demanda("Sem responsável", date.today() + timedelta(days=3))
+dao.inserir(a)
+dao.inserir(b)
+
+print("listar:", dao.listar())
+print("atrasadas:", [d.atrasada for d in dao.listar()])
+print("por responsável:", dao.listar_por_responsavel(r.id))
+print("por status:", dao.listar_por_status("aberta"))
+dao.atualizar_status(a.id, "concluida")
+print("após concluir:", dao.buscar_id(a.id), dao.buscar_id(a.id).atrasada)
+dao.deletar(b.id)
+print("após deletar:", dao.buscar_id(b.id))

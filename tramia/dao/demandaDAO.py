@@ -1,9 +1,16 @@
-from tramia.database.conexao import conectar
-from tramia.models.demanda import Demanda
 from datetime import date
+
+from tramia.database.conexao import conectar
+from tramia.models import status as st
+from tramia.models.demanda import Demanda
+
+COLUNAS = "id, titulo, prazo, status, responsavel_id"
+
 
 class DemandaDAO:
     def inserir(self, demanda: Demanda) -> None:
+        if demanda.id is not None:
+            raise ValueError("Demanda já cadastrada.")
         conexao = conectar()
         try:
             cursor = conexao.cursor()
@@ -12,82 +19,73 @@ class DemandaDAO:
                 INSERT INTO demanda (titulo, prazo, responsavel_id, status)
                 VALUES (?, ?, ?, ?)
                 """,
-                (demanda.titulo, demanda.prazo.isoformat(), demanda.responsavel_id , demanda.status),
+                (demanda.titulo, demanda.prazo.isoformat(), demanda.responsavel_id, demanda.status),
             )
             conexao.commit()
             demanda.id = cursor.lastrowid
         finally:
             conexao.close()
-          
-        
 
-    def atualizarStatus(self, demanda, prazo, id):
+    def atualizar_status(self, id: int, status: str) -> None:
+        status = st.validar(status)
         conexao = conectar()
         try:
             cursor = conexao.cursor()
-            cursor.execute(
-                """
-                UPADATE Demanda
-                SET status = ?
-                WHERE id = ? 
-                VALUES (?, ?)
-                """,
-                (demanda.prazo, demanda.id),
-        )
+            cursor.execute("UPDATE demanda SET status = ? WHERE id = ?", (status, id))
+            conexao.commit()
         finally:
             conexao.close()
-        
-        pass
 
-    def deletar(self, id):
+    def deletar(self, id: int) -> None:
         conexao = conectar()
         try:
             cursor = conexao.cursor()
-            cursor.execute(
-                """
-                DELETE FROM Demanda WHERE id = ?
-                """,
-                (id,)
-            )
+            cursor.execute("DELETE FROM demanda WHERE id = ?", (id,))
+            conexao.commit()
         finally:
             conexao.close()
-        pass
 
-    def buscar_id(self, id):
+    def buscar_id(self, id: int) -> Demanda | None:
         conexao = conectar()
         try:
             cursor = conexao.cursor()
-            cursor.execute(
-                """
-                SELECT FROM Demanda WHERE id = ?
-                """,
-                (id,),
-            )
+            cursor.execute(f"SELECT {COLUNAS} FROM demanda WHERE id = ?", (id,))
             linha = cursor.fetchone()
         finally:
             conexao.close()
         return self._para_objeto(linha) if linha else None
 
-        pass
+    def listar(self) -> list[Demanda]:
+        return self._consultar(f"SELECT {COLUNAS} FROM demanda ORDER BY prazo")
 
-    def listarDemandas(self, id):
+    def listar_por_responsavel(self, responsavel_id: int) -> list[Demanda]:
+        return self._consultar(
+            f"SELECT {COLUNAS} FROM demanda WHERE responsavel_id = ? ORDER BY prazo",
+            (responsavel_id,),
+        )
+
+    def listar_por_status(self, status: str) -> list[Demanda]:
+        return self._consultar(
+            f"SELECT {COLUNAS} FROM demanda WHERE status = ? ORDER BY prazo",
+            (status,),
+        )
+
+    def _consultar(self, sql: str, parametros: tuple = ()) -> list[Demanda]:
         conexao = conectar()
         try:
             cursor = conexao.cursor()
-            cursor.execute(
-            """
-            SELECT id, titulo, prazo, responsavel_id WHERE id = ?
-            """,
-            (id,),  
-            )
-            linha = cursor.fetchall()
+            cursor.execute(sql, parametros)
+            linhas = cursor.fetchall()
         finally:
             conexao.close()
-        return self._para_objeto(linha) if linha else None
-        pass
-
-
+        return [self._para_objeto(linha) for linha in linhas]
 
     @staticmethod
-    def _para_objeto(linha):
-        return Demanda(id=linha["id"], titulo=linha["titulo"], prazo=linha["prazo"], responsavel_id=linha["responsavel"], status=linha["status"])
+    def _para_objeto(linha) -> Demanda:
+        return Demanda(
+            id=linha["id"],
+            titulo=linha["titulo"],
+            prazo=date.fromisoformat(linha["prazo"]),
+            status=linha["status"],
+            responsavel_id=linha["responsavel_id"],
+        )

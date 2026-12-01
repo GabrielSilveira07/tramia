@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block titulo %}Novo responsável{% endblock %}
+{% block conteudo %}
+<div class="top"><h1>Novo responsável</h1></div>
+{% if erro %}<div class="erro" role="alert">{{ erro }}</div>{% endif %}
+<form class="campos" method="post">
+  <div><label for="nome">Nome</label><input id="nome" name="nome" value="{{ form.get('nome','') }}" required></div>
+  <div><label for="email">E-mail</label><input id="email" type="email" name="email" value="{{ form.get('email','') }}" required></div>
+  <div><button class="btn" type="submit">Cadastrar</button> <a class="btn ghost" href="{{ url_for('responsaveis') }}">Cancelar</a></div>
+</form>
+{% endblock %}

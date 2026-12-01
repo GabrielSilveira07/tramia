@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block titulo %}Demandas{% endblock %}
+{% block conteudo %}
+<div class="top"><h1>Demandas</h1><a class="btn" href="{{ url_for('demanda_nova') }}">Nova demanda</a></div>
+<form class="filtros" method="get">
+  <div><label for="responsavel">Responsável</label>
+    <select id="responsavel" name="responsavel"><option value="">Todos</option>
+    {% for r in responsaveis %}<option value="{{ r.id }}" {{ 'selected' if r.id == filtro_resp }}>{{ r.nome }}</option>{% endfor %}</select></div>
+  <div><label for="status">Status</label>
+    <select id="status" name="status"><option value="">Todos</option>
+    {% for s in STATUS %}<option value="{{ s }}" {{ 'selected' if s == filtro_status }}>{{ ROTULOS[s] }}</option>{% endfor %}</select></div>
+  <button class="btn ghost" type="submit">Filtrar</button>
+</form>
+{% if demandas %}
+<table>
+  <thead><tr><th>#</th><th>Título</th><th>Prazo</th><th class="hide-s">Responsável</th><th>Status</th></tr></thead>
+  <tbody>{% for d in demandas %}<tr>
+    <td class="num">{{ d.id }}</td>
+    <td>{{ d.titulo }}{% if d.atrasada %} <span class="late">Atrasada</span>{% endif %}</td>
+    <td class="num">{{ d.prazo.strftime('%d/%m/%Y') }}</td>
+    <td class="hide-s">{{ nomes.get(d.responsavel_id, '—') }}</td>
+    <td><form method="post" action="{{ url_for('demanda_status', id=d.id) }}">
+      <select name="status" aria-label="Status da demanda {{ d.id }}" onchange="this.form.submit()">
+      {% for s in STATUS %}<option value="{{ s }}" {{ 'selected' if s == d.status }}>{{ ROTULOS[s] }}</option>{% endfor %}</select></form></td>
+  </tr>{% endfor %}</tbody>
+</table>
+{% else %}<div class="empty">Nenhuma demanda encontrada.</div>{% endif %}
+{% endblock %}

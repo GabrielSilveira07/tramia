@@ -17,6 +17,15 @@ python main.py
 
 O banco é criado automaticamente em `dados/tramia.db`.
 
+### Painel web (opcional)
+
+```bash
+pip install -r requirements-web.txt
+python3 -m tramia.interface.web.app
+```
+
+Abre em http://127.0.0.1:5000. Reutiliza os mesmos models e DAOs do terminal.
+
 ## Estrutura
 
 ```

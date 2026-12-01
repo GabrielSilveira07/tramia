@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block titulo %}Tramia{% endblock %} · Tramia interno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="{{ url_for('demandas') }}">tramia<i>.</i></a>
+  <nav>
+    <a href="{{ url_for('demandas') }}" class="{{ 'on' if request.endpoint in ('demandas','demanda_nova') }}">Demandas</a>
+    <a href="{{ url_for('responsaveis') }}" class="{{ 'on' if request.endpoint in ('responsaveis','responsavel_novo') }}">Responsáveis</a>
+  </nav>
+</div></header>
+<main><div class="wrap">{% block conteudo %}{% endblock %}</div></main>
+</body></html>

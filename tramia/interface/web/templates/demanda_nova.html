@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block titulo %}Nova demanda{% endblock %}
+{% block conteudo %}
+<div class="top"><h1>Nova demanda</h1></div>
+{% if erro %}<div class="erro" role="alert">{{ erro }}</div>{% endif %}
+<form class="campos" method="post">
+  <div><label for="titulo">Título</label><input id="titulo" name="titulo" value="{{ form.get('titulo','') }}" required></div>
+  <div><label for="prazo">Prazo</label><input id="prazo" type="date" name="prazo" value="{{ form.get('prazo','') }}" required></div>
+  <div><label for="responsavel_id">Responsável</label>
+    <select id="responsavel_id" name="responsavel_id"><option value="">Sem responsável</option>
+    {% for r in responsaveis %}<option value="{{ r.id }}" {{ 'selected' if form.get('responsavel_id') == r.id|string }}>{{ r.nome }}</option>{% endfor %}</select></div>
+  <div><button class="btn" type="submit">Cadastrar</button> <a class="btn ghost" href="{{ url_for('demandas') }}">Cancelar</a></div>
+</form>
+{% endblock %}

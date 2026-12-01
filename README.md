@@ -12,7 +12,7 @@ Projeto da disciplina de **Programação Orientada a Objetos** (ADS, Senac Ponta
 ## Como rodar
 
 ```bash
-python main.py
+python3 main.py
 ```
 
 O banco é criado automaticamente em `dados/tramia.db`.
@@ -41,8 +41,8 @@ Assim, uma interface web futura pode reutilizar models e DAOs sem alteração.
 
 - [x] Estrutura, configuração e conexão
 - [x] Models `Responsavel` e `Demanda` com encapsulamento
-- [ ] DAOs
-- [ ] Menu de terminal: cadastrar demanda; listar por responsável ou status
-- [ ] Extra: atualizar status e excluir
+- [x] DAOs (`ResponsavelDAO`, `DemandaDAO`)
+- [x] Menu de terminal: 4 telas (cadastrar/listar responsável; cadastrar/listar demanda, com filtro por responsável ou status)
+- [ ] Extra: atualizar status e excluir (já existem nos DAOs; falta ligar ao menu)
 
 > **Provisório:** o schema em `database/criar_banco.py` e os status em `models/status.py` são temporários. Eles serão substituídos pela modelagem definitiva do sistema, feita na disciplina de Banco de Dados I.

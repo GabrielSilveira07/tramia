@@ -14,10 +14,13 @@ class DemandaDAO:   #classe DemandaDAO
         conexao = conectar()    #inicia a conexao com o banco
         try:    #inicia o banco
             cursor = conexao.cursor()   #cria o cursor que executa as ações em sql
-            cursor.execute( #o cursor executa os comandos dentro de """ """
+            # o cursor executa o comando dentro de """ """:
+            # insere nas colunas de demanda os 4 valores, recebidos em ordem pelos "?"
+            # (comentário nunca dentro das aspas: o "#" viraria parte do SQL e quebraria o INSERT)
+            cursor.execute(
                 """
-                INSERT INTO demanda (titulo, prazo, responsavel_id, status) #insere nas colunas de demanda os 4 valores
-                VALUES (?, ?, ?, ?)     #recebe os valores em ordem
+                INSERT INTO demanda (titulo, prazo, responsavel_id, status)
+                VALUES (?, ?, ?, ?)
                 """,
                 (demanda.titulo, demanda.prazo.isoformat(), demanda.responsavel_id, demanda.status),    #ordem dos valores recebidos
             )

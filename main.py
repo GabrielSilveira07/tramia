@@ -1,10 +1,10 @@
 from tramia.database.criar_banco import criar_banco
+from tramia.interface.terminal.menu import menu_principal
 
 
 def main() -> None:
     criar_banco()
-    # Próximo passo: DAOs e menu de terminal (tramia/interface/terminal).
-    print("Tramia: banco pronto. Menu de terminal ainda não implementado.")
+    menu_principal()
 
 
 if __name__ == "__main__":
